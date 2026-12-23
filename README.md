@@ -20,8 +20,10 @@ When building an application for the Android platform, make sure you have the [A
 
 ## Supported Platforms
 
-- Android (ARMv7a, ARM64)
-- iOS (arm64)
+- Android (ARMv7a, ARM64; existing support unchanged)
+- iOS (arm64; Cordova iOS 7.x and 8.x)
+
+The iOS plugin hooks support both Cordova iOS 7's app-name project directory and Cordova iOS 8's `App` project directory. The iOS framework archive is unpacked during plugin installation; no app-specific source or Xcode project patches are required.
 
 ## Reporting Issues
 

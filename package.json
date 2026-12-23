@@ -28,7 +28,7 @@
   "dependencies": {
     "node-gyp-build-mobile": "4.6.0-3",
     "nodejs-mobile-gyp": "0.4.0",
-    "tar.gz2": "1.0.0",
+    "unzipper": "0.12.5",
     "xcode": "2.1.0"
   },
   "homepage": "https://github.com/tobias-klein/nodejs-mobile-cordova",

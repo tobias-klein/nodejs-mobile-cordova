@@ -169,6 +169,8 @@ test("iOS build phases use headers and helpers from the installed plugin", { ski
 if [ "$1" = "--version" ]; then echo fixture; exit 0; fi
 test -f "$npm_config_nodedir/include/node/node.h" || exit 1
 echo headers-ok >> "$TEST_OUTPUT"
+mkdir -p "$PWD/node_modules/example/build/Release/Example.framework"
+printf 'framework-binary' > "$PWD/node_modules/example/build/Release/Example.framework/Example"
 `, { mode: 0o755 });
   fs.writeFileSync(path.join(bin, "node"), `#!/bin/sh
 if [ "$1" = "--version" ]; then echo fixture; exit 0; fi
@@ -213,6 +215,14 @@ printf 'helper:%s\\n' "$2" >> "$TEST_OUTPUT"
     "headers-ok",
     `helper:${path.join(bundle, "www", "nodejs-project")}`,
   ]);
+  assert.equal(
+    fs.readFileSync(path.join(root, "Frameworks", "Example.framework", "Example"), "utf8"),
+    "framework-binary",
+  );
+  assert.equal(
+    fs.existsSync(path.join(bundle, "www", "nodejs-project", "node_modules", "example", "build", "Release", "Example.framework")),
+    false,
+  );
 
   fs.unlinkSync(path.join(headers, "node.h"));
   const result = spawnSync("/bin/zsh", ["-c", phases["Build Node.js Mobile Native Modules"]], {
