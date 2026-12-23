@@ -149,7 +149,7 @@ test("iOS build phases use headers and helpers from the installed plugin", { ski
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const platformDir = path.join(root, "platforms", "ios");
   const bundle = path.join(root, "App Bundle.app");
-  const plugin = path.join(root, "plugins", "@red-mobile", "nodejs-mobile-cordova");
+  const plugin = path.join(root, "plugins", "@tobias-klein", "nodejs-mobile-cordova");
   const headers = path.join(plugin, "libs", "ios", "nodemobile", "include", "node");
   const helpers = path.join(plugin, "install", "helper-scripts");
   const bin = path.join(root, "bin");

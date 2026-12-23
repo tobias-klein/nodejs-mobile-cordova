@@ -130,9 +130,9 @@ echo "DEBUG: TEMP_NODEJS_PROJECT=$TEMP_NODEJS_PROJECT"
 
 # Get the nodejs-mobile-gyp location
 echo "DEBUG: Looking for nodejs-mobile-gyp..."
-if [ -d "$PROJECT_DIR/../../plugins/@red-mobile/nodejs-mobile-cordova/node_modules/nodejs-mobile-gyp/" ]; then
+if [ -d "$PROJECT_DIR/../../plugins/@tobias-klein/nodejs-mobile-cordova/node_modules/nodejs-mobile-gyp/" ]; then
 echo "DEBUG: Found in plugins dir"
-NODEJS_MOBILE_GYP_DIR="$( cd "$PROJECT_DIR" && cd ../../plugins/@red-mobile/nodejs-mobile-cordova/node_modules/nodejs-mobile-gyp/ && pwd )"
+NODEJS_MOBILE_GYP_DIR="$( cd "$PROJECT_DIR" && cd ../../plugins/@tobias-klein/nodejs-mobile-cordova/node_modules/nodejs-mobile-gyp/ && pwd )"
 else
 echo "DEBUG: Checking node_modules dir"
 NODEJS_MOBILE_GYP_DIR="$( cd "$PROJECT_DIR" && cd ../../node_modules/nodejs-mobile-gyp/ && pwd )"
@@ -142,7 +142,7 @@ echo "DEBUG: NODEJS_MOBILE_GYP_DIR=$NODEJS_MOBILE_GYP_DIR"
 echo "DEBUG: NODEJS_MOBILE_GYP_BIN_FILE=$NODEJS_MOBILE_GYP_BIN_FILE"
 
 # Rebuild modules with right environment
-NODEJS_HEADERS_DIR="$PROJECT_DIR/../../plugins/@red-mobile/nodejs-mobile-cordova/libs/ios/nodemobile"
+NODEJS_HEADERS_DIR="$PROJECT_DIR/../../plugins/@tobias-klein/nodejs-mobile-cordova/libs/ios/nodemobile"
 if [ ! -f "$NODEJS_HEADERS_DIR/include/node/node.h" ]; then
   echo "ERROR: Node.js Mobile headers not found at $NODEJS_HEADERS_DIR/include/node/node.h" >&2
   exit 1
@@ -294,7 +294,7 @@ find "$CODESIGNING_FOLDER_PATH/www/nodejs-project/" -name "*.a" -type f -delete
 
 # Create Info.plist for each framework built and loader override.
 echo "DEBUG: Looking for patch script dir..."
-PATCH_SCRIPT_DIR="$( cd "$PROJECT_DIR" && cd ../../plugins/@red-mobile/nodejs-mobile-cordova/install/helper-scripts/ && pwd )"
+PATCH_SCRIPT_DIR="$( cd "$PROJECT_DIR" && cd ../../plugins/@tobias-klein/nodejs-mobile-cordova/install/helper-scripts/ && pwd )"
 echo "DEBUG: PATCH_SCRIPT_DIR=$PATCH_SCRIPT_DIR"
 NODEJS_PROJECT_DIR="$( cd "$CODESIGNING_FOLDER_PATH" && cd www/nodejs-project/ && pwd )"
 echo "DEBUG: NODEJS_PROJECT_DIR=$NODEJS_PROJECT_DIR"

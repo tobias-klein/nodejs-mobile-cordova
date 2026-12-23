@@ -12,7 +12,7 @@ module.exports = function (context) {
   var xcFrameworkPath = path.join(
     cordovaProjPath,
     "Plugins",
-    "@red-mobile",
+    "@tobias-klein",
     "nodejs-mobile-cordova",
     "NodeMobile.xcframework",
   );

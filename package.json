@@ -1,9 +1,9 @@
 {
-  "name": "@red-mobile/nodejs-mobile-cordova",
+  "name": "@tobias-klein/nodejs-mobile-cordova",
   "version": "3.4.1",
   "description": "Node.js for Mobile Apps Cordova plugin",
   "cordova": {
-    "id": "@red-mobile/nodejs-mobile-cordova",
+    "id": "@tobias-klein/nodejs-mobile-cordova",
     "platforms": ["android", "ios"]
   },
   "scripts": {
@@ -31,10 +31,10 @@
     "tar.gz2": "1.0.0",
     "xcode": "2.1.0"
   },
-  "homepage": "https://github.com/okhiroyuki/nodejs-mobile-cordova",
+  "homepage": "https://github.com/tobias-klein/nodejs-mobile-cordova",
   "repository": {
     "type": "git",
-    "url": "https://github.com/okhiroyuki/nodejs-mobile-cordova"
+    "url": "https://github.com/tobias-klein/nodejs-mobile-cordova"
   },
   "bugs": {
     "url": "https://github.com/okhiroyuki/nodejs-mobile/issues"

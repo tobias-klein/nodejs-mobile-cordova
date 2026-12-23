@@ -3,7 +3,7 @@
 ## Installation
 
 ```bash
-% cordova plugin add nodejs-mobile-cordova
+% cordova plugin add @tobias-klein/nodejs-mobile-cordova
 ```
 
 ## Requirements
@@ -217,9 +217,11 @@ In macOS, using `Terminal`:
 % cordova create HelloCordova
 % cd HelloCordova
 % cordova platform add ios
-% cordova plugin add nodejs-mobile-cordova
+% cordova plugin add @tobias-klein/nodejs-mobile-cordova
 % cordova plugin add cordova-plugin-console
 ```
+
+If your app already has the previous plugin ID installed, remove that plugin and add the new scoped package name.
 
 You can either manually create the `./www/nodejs-project/` folder, the `./www/nodejs-project/main.js` file and edit `./www/js/index.js` or use the provided helper script to do it automatically. The helper script copies a more extended sample compared to the one provided with the manual steps.
 
@@ -230,7 +232,7 @@ You can either manually create the `./www/nodejs-project/` folder, the `./www/no
 If you choose to use the helper script, you will be asked to overwrite the existing `./www/js/index.js` file:
 
 ```bash
-./plugins/@red-mobile/nodejs-mobile-cordova/install/sample-project/copy-sample-project.sh
+./plugins/@tobias-klein/nodejs-mobile-cordova/install/sample-project/copy-sample-project.sh
 overwrite www/js/index.js? (y/n [n]) y
 ```
 
@@ -363,7 +365,7 @@ The Node modules have to be installed in the `./www/nodejs-project/` folder and 
 
 If you used the helper script to install the sample project, the `package.json` file is already present and you can proceed adding the desired Node modules.
 
-If you don't know how to create the `package.json` file, just copy the sample one from `./plugins/@red-mobile/nodejs-mobile-cordova/install/sample-project/www/nodejs-project/package.json`.
+If you don't know how to create the `package.json` file, just copy the sample one from `./plugins/@tobias-klein/nodejs-mobile-cordova/install/sample-project/www/nodejs-project/package.json`.
 Then proceed with the installation of the Node modules you want to add to your Node.js project:
 
 ```bash

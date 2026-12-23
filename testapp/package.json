@@ -15,14 +15,13 @@
   },
   "cordova": {
     "plugins": {
-      "nodejs-mobile-cordova": {},
       "nodejs-mobile-cordova-tests": {},
-      "@red-mobile/nodejs-mobile-cordova": {}
+      "@tobias-klein/nodejs-mobile-cordova": {}
     },
     "platforms": ["ios", "android"]
   },
   "devDependencies": {
-    "@red-mobile/nodejs-mobile-cordova": "file:temp-module-copy",
+    "@tobias-klein/nodejs-mobile-cordova": "file:temp-module-copy",
     "cordova-android": "13.0.0",
     "nodejs-mobile-cordova-tests": "file:temp-module-copy/tests"
   }

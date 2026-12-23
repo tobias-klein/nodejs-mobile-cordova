@@ -3,7 +3,7 @@ var zlib = require("zlib");
 
 const nodeProjectFolder = "www/nodejs-project";
 const libFolderPath =
-  "plugins/@red-mobile/nodejs-mobile-cordova/libs/android/libnode/bin/";
+  "plugins/@tobias-klein/nodejs-mobile-cordova/libs/android/libnode/bin/";
 const path_armv7 = libFolderPath + "armeabi-v7a/";
 const path_arm64 = libFolderPath + "arm64-v8a/";
 const path_x64 = libFolderPath + "x86_64/";
