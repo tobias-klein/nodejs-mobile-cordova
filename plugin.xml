@@ -47,7 +47,7 @@
     <header-file src="src/ios/CDVNodeJS.hh" />
     <source-file src="src/ios/CDVNodeJS.mm" />
     <header-file src="src/common/cordova-bridge/cordova-bridge.h" />
-    <source-file src="src/common/cordova-bridge/cordova-bridge.cpp" compiler-flags="-I&quot;$(SRCROOT)/App/Plugins/@tobias-klein/nodejs-mobile-cordova/include/node&quot; -I&quot;$(SRCROOT)/$(PRODUCT_NAME)/Plugins/@tobias-klein/nodejs-mobile-cordova/include/node&quot; -std=c++17"/>
+    <source-file src="src/common/cordova-bridge/cordova-bridge.cpp" compiler-flags="-I\&quot;$(SRCROOT)/App/Plugins/@tobias-klein/nodejs-mobile-cordova/include/node\&quot; -I\&quot;$(SRCROOT)/$(PRODUCT_NAME)/Plugins/@tobias-klein/nodejs-mobile-cordova/include/node\&quot; -std=c++17"/>
     <header-file src="src/ios/NodeJSRunner.hh" />
     <source-file src="src/ios/NodeJSRunner.mm" />
     <header-file src="libs/ios/nodemobile/include"/>

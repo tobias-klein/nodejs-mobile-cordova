@@ -4,6 +4,7 @@ const os = require("node:os");
 const path = require("node:path");
 const test = require("node:test");
 const { spawnSync } = require("node:child_process");
+const { PluginInfo } = require("cordova-common");
 const installIosPlugin = require("../install/hooks/ios/before-plugin-install");
 const fixXcframeworkPath = require("../install/hooks/ios/fix-xcframework-path");
 const repositoryRoot = path.join(__dirname, "..");
@@ -166,4 +167,16 @@ test("iOS source settings cover both layouts and keep framework lifecycle wiring
     /<hook type="after_prepare" src="install\/hooks\/ios\/after-plugin-install\.js" \/>/,
   );
   assert.match(runnerHeader, /^#import <Foundation\/Foundation\.h>$/m);
+});
+
+test("Cordova preserves escaped quotes in C++ header search paths", () => {
+  const pluginInfo = new PluginInfo(repositoryRoot);
+  const bridgeSource = pluginInfo
+    .getSourceFiles("ios")
+    .find((source) => source.src.endsWith("cordova-bridge.cpp"));
+  assert.ok(bridgeSource);
+  assert.equal(
+    bridgeSource.compilerFlags,
+    '-I\\"$(SRCROOT)/App/Plugins/@tobias-klein/nodejs-mobile-cordova/include/node\\" -I\\"$(SRCROOT)/$(PRODUCT_NAME)/Plugins/@tobias-klein/nodejs-mobile-cordova/include/node\\" -std=c++17',
+  );
 });
