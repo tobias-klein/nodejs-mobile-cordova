@@ -142,8 +142,11 @@ echo "DEBUG: NODEJS_MOBILE_GYP_DIR=$NODEJS_MOBILE_GYP_DIR"
 echo "DEBUG: NODEJS_MOBILE_GYP_BIN_FILE=$NODEJS_MOBILE_GYP_BIN_FILE"
 
 # Rebuild modules with right environment
-echo "DEBUG: Setting NODEJS_HEADERS_DIR from PRODUCT_SETTINGS_PATH=$PRODUCT_SETTINGS_PATH"
-NODEJS_HEADERS_DIR="$( cd "$( dirname "$PRODUCT_SETTINGS_PATH" )" && cd Plugins/@red-mobile/nodejs-mobile-cordova/ && pwd )"
+NODEJS_HEADERS_DIR="$PROJECT_DIR/../../plugins/@red-mobile/nodejs-mobile-cordova/libs/ios/nodemobile"
+if [ ! -f "$NODEJS_HEADERS_DIR/include/node/node.h" ]; then
+  echo "ERROR: Node.js Mobile headers not found at $NODEJS_HEADERS_DIR/include/node/node.h" >&2
+  exit 1
+fi
 echo "DEBUG: NODEJS_HEADERS_DIR=$NODEJS_HEADERS_DIR"
 ln -s "$NODEJS_HEADERS_DIR" "$TEMP_BUILD_DIR/headers"
 
@@ -291,7 +294,7 @@ find "$CODESIGNING_FOLDER_PATH/www/nodejs-project/" -name "*.a" -type f -delete
 
 # Create Info.plist for each framework built and loader override.
 echo "DEBUG: Looking for patch script dir..."
-PATCH_SCRIPT_DIR="$( cd "$PROJECT_DIR" && cd ../../Plugins/@red-mobile/nodejs-mobile-cordova/install/helper-scripts/ && pwd )"
+PATCH_SCRIPT_DIR="$( cd "$PROJECT_DIR" && cd ../../plugins/@red-mobile/nodejs-mobile-cordova/install/helper-scripts/ && pwd )"
 echo "DEBUG: PATCH_SCRIPT_DIR=$PATCH_SCRIPT_DIR"
 NODEJS_PROJECT_DIR="$( cd "$CODESIGNING_FOLDER_PATH" && cd www/nodejs-project/ && pwd )"
 echo "DEBUG: NODEJS_PROJECT_DIR=$NODEJS_PROJECT_DIR"

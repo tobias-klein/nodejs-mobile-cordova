@@ -143,3 +143,82 @@ test("existing Xcode build phases are refreshed", (t) => {
   assert.match(phases["Build Node.js Mobile Native Modules"].shellScript, /\$TEMP_BUILD_DIR\/headers/);
   assert.match(phases["Sign Node.js Mobile Native Modules"].shellScript, /\\"\$NODEJS_PROJECT_DIR\\"/);
 });
+
+test("iOS build phases use headers and helpers from the installed plugin", { skip: !fs.existsSync("/bin/zsh") }, (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "cordova native phases "));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const platformDir = path.join(root, "platforms", "ios");
+  const bundle = path.join(root, "App Bundle.app");
+  const plugin = path.join(root, "plugins", "@red-mobile", "nodejs-mobile-cordova");
+  const headers = path.join(plugin, "libs", "ios", "nodemobile", "include", "node");
+  const helpers = path.join(plugin, "install", "helper-scripts");
+  const bin = path.join(root, "bin");
+  const output = path.join(root, "result");
+  for (const dir of [
+    path.join(platformDir, "cordova"),
+    path.join(bundle, "www", "nodejs-project"),
+    path.join(root, "node_modules", "nodejs-mobile-gyp", "bin"),
+    headers,
+    helpers,
+    bin,
+  ]) fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(headers, "node.h"), "fixture header");
+  fs.writeFileSync(path.join(helpers, "ios-create-plists-and-dlopen-override.js"), "");
+  fs.writeFileSync(path.join(root, ".zshrc"), `export PATH=${JSON.stringify(bin)}:"$PATH"\n`);
+  fs.writeFileSync(path.join(bin, "npm"), `#!/bin/sh
+if [ "$1" = "--version" ]; then echo fixture; exit 0; fi
+test -f "$npm_config_nodedir/include/node/node.h" || exit 1
+echo headers-ok >> "$TEST_OUTPUT"
+`, { mode: 0o755 });
+  fs.writeFileSync(path.join(bin, "node"), `#!/bin/sh
+if [ "$1" = "--version" ]; then echo fixture; exit 0; fi
+test -f "$1" || exit 1
+printf 'helper:%s\\n' "$2" >> "$TEST_OUTPUT"
+`, { mode: 0o755 });
+  fs.writeFileSync(
+    path.join(platformDir, "cordova", "Api.js"),
+    `module.exports = class { constructor() { this.locations = { pbxproj: ${JSON.stringify(path.join(root, "project.pbxproj"))} }; } };`,
+  );
+  const phases = {};
+  const project = {
+    parseSync() {},
+    pbxNativeTargetSection: () => ({ app: { productType: "com.apple.product-type.application" } }),
+    buildPhaseObject: () => null,
+    addBuildPhase: (_files, _type, name, _target, options) => { phases[name] = options.shellScript; },
+    writeSync: () => "",
+  };
+  const originalLoad = Module._load;
+  t.mock.method(Module, "_load", function (request, ...args) {
+    return request === "xcode" ? { project: () => project } : originalLoad.call(this, request, ...args);
+  });
+  require("../install/hooks/ios/after-plugin-install")({ opts: { projectRoot: root } });
+  const env = {
+    ...process.env,
+    PROJECT_DIR: platformDir,
+    CODESIGNING_FOLDER_PATH: bundle,
+    NODEJS_MOBILE_BUILD_NATIVE_MODULES: "1",
+    PLATFORM_NAME: "iphonesimulator",
+    HOST_ARCH: "arm64",
+    ZDOTDIR: root,
+    TEST_OUTPUT: output,
+    TARGET_BUILD_DIR: root,
+    FRAMEWORKS_FOLDER_PATH: "Frameworks",
+    EXPANDED_CODE_SIGN_IDENTITY: "",
+  };
+  for (const name of ["Build Node.js Mobile Native Modules", "Sign Node.js Mobile Native Modules"]) {
+    const result = spawnSync("/bin/zsh", ["-c", phases[name]], { env, encoding: "utf8" });
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+  }
+  assert.deepEqual(fs.readFileSync(output, "utf8").trim().split("\n"), [
+    "headers-ok",
+    `helper:${path.join(bundle, "www", "nodejs-project")}`,
+  ]);
+
+  fs.unlinkSync(path.join(headers, "node.h"));
+  const result = spawnSync("/bin/zsh", ["-c", phases["Build Node.js Mobile Native Modules"]], {
+    env,
+    encoding: "utf8",
+  });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /ERROR: Node\.js Mobile headers not found/);
+});
