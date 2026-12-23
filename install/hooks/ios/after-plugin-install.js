@@ -77,7 +77,7 @@ if [ -z "$NODEJS_MOBILE_BUILD_NATIVE_MODULES" ]; then
   PREFERENCE_FILE_PATH="$CODESIGNING_FOLDER_PATH/www/NODEJS_MOBILE_BUILD_NATIVE_MODULES_VALUE.txt"
   echo "DEBUG: Checking preference file: $PREFERENCE_FILE_PATH"
   if [ -f "$PREFERENCE_FILE_PATH" ]; then
-    NODEJS_MOBILE_BUILD_NATIVE_MODULES="$(cat $PREFERENCE_FILE_PATH | xargs)"
+    NODEJS_MOBILE_BUILD_NATIVE_MODULES="$(cat "$PREFERENCE_FILE_PATH" | xargs)"
     echo "DEBUG: Preference file value: $NODEJS_MOBILE_BUILD_NATIVE_MODULES"
   fi
 fi
@@ -118,7 +118,8 @@ echo "DEBUG: Cleanup complete"
 # ===== macOS 26 / Xcode 26 WORKAROUND =====
 # Build native modules in a temp directory to avoid EPERM errors
 # when node-gyp tries to mkdir inside the .app bundle.
-TEMP_BUILD_DIR=$(mktemp -d)
+TEMP_BUILD_DIR=$(mktemp -d /tmp/nodejs-mobile.XXXXXX)
+trap 'rm -rf "$TEMP_BUILD_DIR"' EXIT
 echo "DEBUG: Created temp build directory: $TEMP_BUILD_DIR"
 
 # Copy nodejs-project to temp directory
@@ -144,6 +145,7 @@ echo "DEBUG: NODEJS_MOBILE_GYP_BIN_FILE=$NODEJS_MOBILE_GYP_BIN_FILE"
 echo "DEBUG: Setting NODEJS_HEADERS_DIR from PRODUCT_SETTINGS_PATH=$PRODUCT_SETTINGS_PATH"
 NODEJS_HEADERS_DIR="$( cd "$( dirname "$PRODUCT_SETTINGS_PATH" )" && cd Plugins/@red-mobile/nodejs-mobile-cordova/ && pwd )"
 echo "DEBUG: NODEJS_HEADERS_DIR=$NODEJS_HEADERS_DIR"
+ln -s "$NODEJS_HEADERS_DIR" "$TEMP_BUILD_DIR/headers"
 
 # Adds the original project .bin to the path. It's a workaround
 # to correctly build some modules that depend on symlinked modules,
@@ -156,7 +158,7 @@ fi
 echo "DEBUG: Changing to $TEMP_NODEJS_PROJECT"
 pushd "$TEMP_NODEJS_PROJECT"
 export GYP_DEFINES="OS=ios"
-export npm_config_nodedir="$NODEJS_HEADERS_DIR"
+export npm_config_nodedir="$TEMP_BUILD_DIR/headers"
 export npm_config_node_gyp="$NODEJS_MOBILE_GYP_BIN_FILE"
 export npm_config_format="make-ios"
 export npm_config_node_engine="chakracore"
@@ -209,10 +211,6 @@ find "$TEMP_NODEJS_PROJECT" -type d -name "build" -path "*/node_modules/*/build"
   cp -R "\$build_path" "\$target_dir/"
 done
 
-# Cleanup temp directory
-echo "DEBUG: Cleaning up temp directory..."
-rm -rf "$TEMP_BUILD_DIR"
-
 echo "===== DEBUG: Script finished successfully ====="
 `;
   var rebuildNativeModulesBuildPhase = xcodeProject.buildPhaseObject(
@@ -231,6 +229,9 @@ echo "===== DEBUG: Script finished successfully ====="
         shellScript: rebuildNativeModulesBuildPhaseScript,
       },
     );
+  } else {
+    rebuildNativeModulesBuildPhase.shellScript =
+      '"' + rebuildNativeModulesBuildPhaseScript.replace(/"/g, '\\"') + '"';
   }
 
   // Adds a build phase to sign native modules.
@@ -262,7 +263,7 @@ if [ -z "$NODEJS_MOBILE_BUILD_NATIVE_MODULES" ]; then
 # www/NODEJS_MOBILE_BUILD_NATIVE_MODULES_VALUE.txt
   PREFERENCE_FILE_PATH="$CODESIGNING_FOLDER_PATH/www/NODEJS_MOBILE_BUILD_NATIVE_MODULES_VALUE.txt"
   if [ -f "$PREFERENCE_FILE_PATH" ]; then
-    NODEJS_MOBILE_BUILD_NATIVE_MODULES="$(cat $PREFERENCE_FILE_PATH | xargs)"
+    NODEJS_MOBILE_BUILD_NATIVE_MODULES="$(cat "$PREFERENCE_FILE_PATH" | xargs)"
     # Remove the preference file so it doesn't get in the application package.
     rm "$PREFERENCE_FILE_PATH"
   fi
@@ -301,7 +302,7 @@ echo "DEBUG: Listing .framework directories:"
 find "$NODEJS_PROJECT_DIR" -name "*.framework" -type d 2>/dev/null || echo "DEBUG: No .framework directories found"
 
 echo "DEBUG: Running ios-create-plists-and-dlopen-override.js..."
-node "$PATCH_SCRIPT_DIR"/ios-create-plists-and-dlopen-override.js $NODEJS_PROJECT_DIR
+node "$PATCH_SCRIPT_DIR"/ios-create-plists-and-dlopen-override.js "$NODEJS_PROJECT_DIR"
 echo "DEBUG: Patch script completed"
 
 # Embed every resulting .framework in the application and delete them afterwards.
@@ -349,6 +350,9 @@ echo "===== DEBUG: Sign script finished successfully ====="
       firstTargetUUID,
       { shellPath: "/bin/zsh", shellScript: signNativeModulesBuildPhaseScript },
     );
+  } else {
+    signNativeModulesBuildPhase.shellScript =
+      '"' + signNativeModulesBuildPhaseScript.replace(/"/g, '\\"') + '"';
   }
 
   // Write the changes into the Xcode project.

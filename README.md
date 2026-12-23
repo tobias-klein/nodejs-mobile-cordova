@@ -385,6 +385,8 @@ The plugin automatically detects native modules in `./www/nodejs-project/` by se
 
 Building native modules for Android can take a long time, since it depends on building a standalone NDK toolchain for each required architecture. The resulting `.node` binaries are then included in the final application in a separate asset path for each architecture and the correct one will be chosen at runtime.
 
+On iOS, the plugin rebuilds native modules during the Xcode build using its mobile node-gyp and bundled Node.js headers. Run `cordova prepare ios` after updating the plugin to refresh the Xcode build phases and native package patches.
+
 While the plugin tries to detect automatically the presence of native modules, there's a way to override this detection and turn the native modules build process on or off, by creating the `www/NODEJS_MOBILE_BUILD_NATIVE_MODULES_VALUE.txt` file and setting its contents to `1` or `0` respectively. E.g., from the root path of your project:
 
 ```sh

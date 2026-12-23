@@ -51,18 +51,46 @@ function patchPackageJSONNodeGypBuild(packageJSONPath) {
   }
 }
 
+function patchIOSNodeGyp(packageJSONPath) {
+  const packageJSON = JSON.parse(fs.readFileSync(packageJSONPath));
+  const scripts = packageJSON.scripts || {};
+  const nodePreGypPrefix = 'export npm_config_node_gyp="$NODEJS_MOBILE_GYP"; ';
+  let install = scripts.install;
+
+  if (!install && !scripts.preinstall && packageJSON.gypfile !== false
+    && fs.existsSync(path.join(path.dirname(packageJSONPath), "binding.gyp"))) {
+    install = 'node "$NODEJS_MOBILE_GYP" rebuild';
+  } else if (install) {
+    install = install.replace(
+      /(^|[;&|]\s*)node-gyp(?=\s|$)/g,
+      '$1node "$NODEJS_MOBILE_GYP"',
+    );
+    if (/\bnode-pre-gyp\b/.test(install) && !install.startsWith(nodePreGypPrefix)) {
+      install = nodePreGypPrefix + install;
+    }
+  }
+
+  if (install && install !== scripts.install) {
+    packageJSON.scripts = { ...scripts, install };
+    fs.writeFileSync(packageJSONPath, JSON.stringify(packageJSON, null, 2));
+  }
+}
+
 // Visits every package.json to apply patches.
-function visitPackageJSON(folderPath) {
+function visitPackageJSON(folderPath, platform) {
   let files = fs.readdirSync(folderPath);
   for (let i in files) {
     let name = files[i];
     let filePath = path.join(folderPath, files[i]);
     if (fs.lstatSync(filePath).isDirectory()) {
-      visitPackageJSON(filePath);
+      visitPackageJSON(filePath, platform);
     } else if (name === "package.json") {
       try {
         patchPackageJSON_preNodeGyp_modulePath(filePath);
         patchPackageJSONNodeGypBuild(filePath);
+        if (platform === "ios") {
+          patchIOSNodeGyp(filePath);
+        }
       } catch (e) {
         console.warn(
           'Failed to patch the file : "' +
@@ -96,7 +124,7 @@ function patchTargetPlatform(context, platform) {
     "node_modules",
   );
   if (fs.existsSync(nodeModulesPathToPatch)) {
-    visitPackageJSON(nodeModulesPathToPatch);
+    visitPackageJSON(nodeModulesPathToPatch, platform);
   }
 }
 
